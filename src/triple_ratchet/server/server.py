@@ -1,0 +1,36 @@
+import socket
+import threading
+
+from src.triple_ratchet.protocol.packet import Packet
+from src.triple_ratchet.storage.client_store import ClientStore
+from src.triple_ratchet.storage.session_store import SessionStore
+from . import server_handler as handler
+
+HOST = '127.0.0.1'
+PORT = 65432
+BUFFSIZE = 4096
+ADDR = (HOST, PORT)
+
+server_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server_sock.bind(ADDR)
+
+client_store = ClientStore()
+session_store = SessionStore()
+
+def handle_packet(data, client_addr):
+    packet = Packet.from_bytes(data)
+    match packet.packet_type:
+        case "REGISTER":
+            handler.handle_register(packet, client_addr,server_sock,client_store)
+        case "LOGIN":
+            handler.handle_login(server_sock,client_addr, packet, client_store)
+        case "ENTER_CHAT":
+            handler.handle_enter_chat(server_sock,packet,client_addr,client_store, session_store)
+        case "MESSAGE":
+            handler.handle_message(server_sock,packet, client_addr,client_store, session_store)
+        case _:
+            print("Unknown packet type:", packet.type)
+
+while True:
+    data, client_addr = server_sock.recvfrom(BUFFSIZE)
+    threading.Thread(target=handle_packet, args=(data, client_addr), daemon=True).start()

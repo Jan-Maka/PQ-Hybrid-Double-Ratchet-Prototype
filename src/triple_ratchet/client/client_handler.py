@@ -1,0 +1,26 @@
+def handle_packet(packet):
+    type = packet.packet_type
+    match type:
+        case "REGISTER_SUCCESS":
+            print(packet.payload["message"])
+            return True
+        case "LOGIN_SUCCESS":
+            print(packet.payload["message"])
+            return True
+        case "SESSION_READY":
+            print("SESSION READY!")
+            return {
+                "session_id": packet.session_id,
+                "chat_with": packet.payload["chat_with"],
+            }
+        case "MESSAGE":
+            sender = packet.payload["sender"]
+            message = packet.payload["message"]
+            print(f"[{sender}]: {message}")
+            return True
+        case "ERROR":
+            print(packet.payload["message"])
+            return False
+        case _:
+            print("UNKNOWN PACKET: ", packet.packet_type)
+            return False

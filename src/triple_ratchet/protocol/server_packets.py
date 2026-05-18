@@ -1,0 +1,51 @@
+from src.triple_ratchet.protocol.packet import Packet
+
+
+def build_error_packet(msg):
+    return Packet(
+        packet_type="ERROR",
+        payload={
+            "message": msg
+        }
+    )
+
+def build_success_register_packet(username):
+    return Packet(
+        packet_type="REGISTER_SUCCESS",
+        payload={
+            "message": "REGISTRATION COMPLETE",
+            "username": username,
+        },
+    )
+
+def build_success_login_packet(username):
+    return Packet(
+        packet_type="LOGIN_SUCCESS",
+        payload={
+            "message": "LOGIN SUCCESS",
+            "username": username,
+        }
+    )
+
+def build_session_ready_packet(sender, recipient, session_id, new_session):
+    return Packet(
+        packet_type="SESSION_READY",
+        sender="server",
+        recipient=sender,
+        payload={
+            "chat_with": recipient,
+            "new_session": new_session,
+        },
+        session_id = session_id,
+    )
+
+def build_relay_message_packet(sender, recipient, session_id, message):
+    return Packet(
+        packet_type="MESSAGE",
+        sender=sender,
+        recipient=recipient,
+        payload={
+            "message": message,
+        },
+        session_id=session_id,
+    )
