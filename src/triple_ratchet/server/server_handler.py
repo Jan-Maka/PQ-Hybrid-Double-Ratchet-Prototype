@@ -1,11 +1,10 @@
-import src.triple_ratchet.protocol.server_packets as Send
-from src.triple_ratchet.protocol.packet import Packet
+import src.triple_ratchet.protocol.server_packets as send
 
 def send_packet(server_sock, packet, client_addr):
     server_sock.sendto(packet.to_bytes(), client_addr)
 
 def send_error(server_sock,address, error):
-    packet = Send.build_error_packet(error)
+    packet = send.build_error_packet(error)
     send_packet(server_sock,packet, address)
 
 def handle_register(packet,address, server_sock, client_store):
@@ -18,7 +17,7 @@ def handle_register(packet,address, server_sock, client_store):
 
     print(f"[USER REGISTERED] {username}\n")
 
-    response = Send.build_success_register_packet(username)
+    response = send.build_success_register_packet(username)
     send_packet(server_sock,response, address)
 
 def handle_login(server_sock, client_addr, packet, client_store):
@@ -29,7 +28,7 @@ def handle_login(server_sock, client_addr, packet, client_store):
         return
     print(f"[USER LOGIN] {username}\n")
 
-    response = Send.build_success_login_packet(username)
+    response = send.build_success_login_packet(username)
     send_packet(server_sock,response, client_addr)
 
 def handle_enter_chat(server_sock,packet, client_addr, client_store, session_store):
@@ -48,20 +47,22 @@ def handle_enter_chat(server_sock,packet, client_addr, client_store, session_sto
         return
 
     session_id, new_session = session_store.get_or_create_session(sender, recipient)
+    root_key = session_store.get_session_key(session_id)
 
     if new_session:
         print(f"[NEW SESSION] {session_id}: {sender} <-> {recipient}\n")
     else:
         print(f"[EXISTING SESSION] {session_id}: {sender} <-> {recipient}\n")
 
-    response = Send.build_session_ready_packet(sender, recipient, session_id, new_session)
+    response = send.build_session_ready_packet(sender, recipient, session_id, root_key,new_session)
     send_packet(server_sock,response, client_addr)
 
 def handle_message(server_sock, packet, client_addr, client_store, session_store):
     sender = packet.sender
     recipient = packet.recipient
-    session_id = packet.session_id
+    session_id = packet.payload["header"]["session_id"]
     message = packet.payload["message"]
+    header = packet.payload["header"]
     if not session_store.session_exists(session_id):
         send_error(server_sock, client_addr, f"SESSION {session_id} DOESN'T EXIST\n")
         return
@@ -82,7 +83,7 @@ def handle_message(server_sock, packet, client_addr, client_store, session_store
 
     recipient_address = client_store.get_address(recipient)
 
-    relay_packet = Send.build_relay_message_packet(sender, recipient, session_id, message)
+    relay_packet = send.build_relay_message_packet(sender, recipient, message, header)
     send_packet(server_sock ,relay_packet, recipient_address)
 
     print(f"[MESSAGE] {sender} <-> {recipient}: {session_id}: {message}\n")

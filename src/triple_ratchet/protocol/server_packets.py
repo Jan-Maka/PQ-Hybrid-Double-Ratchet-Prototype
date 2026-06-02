@@ -27,7 +27,7 @@ def build_success_login_packet(username):
         }
     )
 
-def build_session_ready_packet(sender, recipient, session_id, new_session):
+def build_session_ready_packet(sender, recipient, session_id, root_key,new_session):
     return Packet(
         packet_type="SESSION_READY",
         sender="server",
@@ -35,17 +35,18 @@ def build_session_ready_packet(sender, recipient, session_id, new_session):
         payload={
             "chat_with": recipient,
             "new_session": new_session,
+            "root_key": root_key,
         },
         session_id = session_id,
     )
 
-def build_relay_message_packet(sender, recipient, session_id, message):
+def build_relay_message_packet(sender, recipient, message, header):
     return Packet(
         packet_type="MESSAGE",
         sender=sender,
         recipient=recipient,
         payload={
             "message": message,
+            "header": header
         },
-        session_id=session_id,
     )

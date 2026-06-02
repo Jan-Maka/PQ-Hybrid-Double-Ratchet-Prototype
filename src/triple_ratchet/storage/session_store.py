@@ -1,4 +1,5 @@
 import uuid
+import os
 
 class SessionStore:
     def __init__(self):
@@ -12,8 +13,10 @@ class SessionStore:
 
     def create_session(self, user1, user2):
         session_id = str(uuid.uuid4())
+        root_key = os.urandom(32).hex()
         self.sessions[session_id] = {
             "users": set([user1, user2]),
+            "root_key": root_key,
             "messages": []
         }
         return session_id
@@ -31,3 +34,6 @@ class SessionStore:
 
     def get_session(self, session_id):
         return self.sessions[session_id]
+
+    def get_session_key(self, session_id):
+        return self.sessions[session_id]["root_key"]

@@ -12,12 +12,17 @@ def handle_packet(packet):
             return {
                 "session_id": packet.session_id,
                 "chat_with": packet.payload["chat_with"],
+                "root_key": packet.payload["root_key"],
             }
         case "MESSAGE":
-            sender = packet.payload["sender"]
+            sender = packet.sender
             message = packet.payload["message"]
-            print(f"[{sender}]: {message}")
-            return True
+            header = packet.payload["header"]
+            return {
+                "sender": sender,
+                "message": message,
+                "header": header,
+            }
         case "ERROR":
             print(packet.payload["message"])
             return False

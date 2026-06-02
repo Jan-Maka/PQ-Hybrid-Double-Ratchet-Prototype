@@ -1,15 +1,15 @@
 from src.triple_ratchet.protocol.packet import Packet
 
 
-def build_message_packet(sender, recipient, session_id, message):
+def build_message_packet(sender, recipient, header, message):
     return Packet(
         packet_type="MESSAGE",
         sender=sender,
         recipient=recipient,
         payload={
             "message": message,
+            "header": header
         },
-        session_id=session_id,
     )
 
 def build_enter_chat_packet(sender, recipient):
@@ -34,3 +34,13 @@ def build_login_packet(username):
             "username": username
         },
     )
+
+def build_message_header(state,session_id):
+    return {
+        "session_id": session_id,
+        "ratchet_pub": state.pk_r,
+        "ratchet_counter": state.ratchet_counter,
+        "pq_epoch": state.pq_epoch,
+        "pq_ctr": None,
+        "msg_num": state.n_send
+    }
