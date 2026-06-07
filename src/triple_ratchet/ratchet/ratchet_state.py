@@ -8,6 +8,9 @@ class RatchetState:
     sk_r : str | None = None
     pk_r : str | None = None
     remote_pk_r: str | None = None
+    pq_pk: str | None = None
+    pq_sk: str | None = None
+    remote_pq_pk: str | None = None
     n_send: int = 0
     n_recv: int = 0
     need_send_ratchet: bool = False

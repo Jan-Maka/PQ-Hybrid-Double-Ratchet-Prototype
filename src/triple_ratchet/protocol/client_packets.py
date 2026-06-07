@@ -35,12 +35,13 @@ def build_login_packet(username):
         },
     )
 
-def build_message_header(state,session_id):
+def build_message_header(state,session_id, pq_ct):
     return {
         "session_id": session_id,
         "ratchet_pub": state.pk_r,
+        "pq_pub": state.pq_pk,
         "ratchet_counter": state.ratchet_counter,
         "pq_epoch": state.pq_epoch,
-        "pq_ctr": None,
+        "pq_ct": pq_ct,
         "msg_num": state.n_send
     }

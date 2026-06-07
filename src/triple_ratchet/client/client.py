@@ -6,9 +6,7 @@ from src.triple_ratchet.protocol.packet import Packet
 import src.triple_ratchet.protocol.client_packets as send
 from . import client_handler as handler
 from src.triple_ratchet.storage.ratchet_store import RatchetStore
-from src.triple_ratchet.ratchet.dh_ratchet import send_dh_ratchet_step, receive_dh_ratchet_step
-from src.triple_ratchet.ratchet.symmetric_ratchet import next_sending_key, next_receiving_key
-from src.triple_ratchet.crypto.aead import encrypt, decrypt
+from ..ratchet import ratchet_engine
 
 HOST = '127.0.0.1'
 PORT = 65432
@@ -83,20 +81,13 @@ def enter_chat_mode(username, recipient, session_id):
         if msg == "/exit":
             logged_in_menu(username)
 
-
-        state = ratchet_store.get_state(session_id)
-        send_dh_ratchet_step(state)
-        message_key = next_sending_key(state)
-        print("[SEND MK]: ", message_key)
-
-        header = send.build_message_header(state, session_id)
-        message = encrypt(message_key, msg,header)
+        header, cipher_text = ratchet_engine.send_ratchet_step(ratchet_store, session_id, msg)
 
         packet = send.build_message_packet(
             sender=username,
             recipient=recipient,
             header=header,
-            message=message
+            message=cipher_text
         )
         send_packet(packet)
 
@@ -137,16 +128,9 @@ def receive_message_loop():
         result = handler.handle_packet(packet)
         if result is None:
             continue
+        plaintext = ratchet_engine.receive_ratchet_step(ratchet_store, result["header"], result["message"]["ciphertext"], result["message"]["nonce"])
 
-        session_id = result["header"]["session_id"]
-        header = result["header"]
-        state = ratchet_store.get_state(session_id)
-        receive_dh_ratchet_step(state, header["ratchet_pub"])
-        message_key = next_receiving_key(state)
-        print("[RECEIVE MK]: ", message_key)
-        message = decrypt(message_key,result["message"]["nonce"],result["message"]["ciphertext"],header)
-
-        print(f"\n[{result['sender']}] {message}")
+        print(f"\n[{result['sender']}] {plaintext}")
         print("> ", end="", flush=True)
 
 main_menu()
