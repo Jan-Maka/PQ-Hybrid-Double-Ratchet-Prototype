@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
 
 @dataclass
 class RatchetState:
@@ -17,3 +18,4 @@ class RatchetState:
     ratchet_counter: int = 0
     pq_interval: int = 0
     pq_epoch: int = 0
+    skipped_message_keys: dict = field(default_factory=dict)

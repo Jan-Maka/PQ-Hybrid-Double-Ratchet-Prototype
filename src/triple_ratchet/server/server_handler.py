@@ -1,3 +1,5 @@
+import time
+
 import src.triple_ratchet.protocol.server_packets as send
 
 def send_packet(server_sock, packet, client_addr):
@@ -38,16 +40,14 @@ def handle_enter_chat(server_sock,packet, client_addr, client_store, session_sto
         send_error(server_sock, client_addr, f"USER {sender} DOESN'T EXIST\n")
         return
 
-    if not client_store.is_online_client(sender):
-        send_error(server_sock, client_addr, f"USER {sender} IS NOT ONLINE\n")
-        return
-
     if not client_store.client_exists(recipient):
         send_error(server_sock, client_addr, f"USER {recipient} DOESN'T EXIST\n")
         return
 
+
     session_id, new_session = session_store.get_or_create_session(sender, recipient)
     root_key = session_store.get_session_key(session_id)
+    client_store.set_active_session(sender, session_id)
 
     if new_session:
         print(f"[NEW SESSION] {session_id}: {sender} <-> {recipient}\n")
@@ -56,6 +56,20 @@ def handle_enter_chat(server_sock,packet, client_addr, client_store, session_sto
 
     response = send.build_session_ready_packet(sender, recipient, session_id, root_key,new_session)
     send_packet(server_sock,response, client_addr)
+
+    pending = session_store.get_pending_messages(session_id, sender)
+    for pending_packet in pending:
+        send_packet(server_sock,pending_packet, client_addr)
+
+    session_store.clear_pending_messages(session_id,sender)
+
+def handle_leave_chat(packet, client_store):
+    username = packet.sender
+    session_id = packet.payload["session_id"]
+
+    client_store.clear_active_session(username)
+
+    print(f"[LEAVE_CHAT] {username} left session {session_id}")
 
 def handle_message(server_sock, packet, client_addr, client_store, session_store):
     sender = packet.sender
@@ -69,16 +83,22 @@ def handle_message(server_sock, packet, client_addr, client_store, session_store
 
     session = session_store.get_session(session_id)
 
-    if sender not in session["users"]:
+    if sender not in session.users:
         send_error(server_sock, client_addr, f"USER {sender} IS NOT PART OF THIS SESSION\n")
         return
 
-    if recipient not in session["users"]:
+    if recipient not in session.users:
         send_error(server_sock, client_addr, f"USER {recipient} IS NOT PART OF THIS SESSION\n")
         return
 
-    if not client_store.is_online_client(sender):
-        send_error(server_sock, client_addr, f"USER {sender} IS NOT ONLINE\n")
+    if not client_store.is_online_client(recipient):
+        relay_packet = send.build_relay_message_packet(sender, recipient, message, header)
+        session_store.add_pending_message(session_id, recipient, relay_packet)
+        return
+
+    if client_store.get_active_session(recipient) != session_id:
+        relay_packet = send.build_relay_message_packet(sender, recipient, message, header)
+        session_store.add_pending_message(session_id, recipient, relay_packet)
         return
 
     recipient_address = client_store.get_address(recipient)

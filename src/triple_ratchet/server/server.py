@@ -28,6 +28,8 @@ def handle_packet(data, client_addr):
             handler.handle_enter_chat(server_sock,packet,client_addr,client_store, session_store)
         case "MESSAGE":
             handler.handle_message(server_sock,packet, client_addr,client_store, session_store)
+        case "LEAVE_CHAT":
+            handler.handle_leave_chat(packet,client_store)
         case _:
             print("Unknown packet type:", packet.type)
 

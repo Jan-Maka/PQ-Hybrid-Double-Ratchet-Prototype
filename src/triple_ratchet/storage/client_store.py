@@ -8,7 +8,8 @@ class ClientStore:
             return False
 
         self.clients[username] = {
-            "address": None
+            "address": None,
+            "active_session":None
         }
         return True
 
@@ -34,3 +35,16 @@ class ClientStore:
         if self.client_exists(username) and self.is_online_client(username):
             return self.clients[username]["address"]
         return None
+
+    def set_active_session(self, username, session_id):
+        if self.client_exists(username) and self.is_online_client(username):
+            self.clients[username]["active_session"] = session_id
+
+    def get_active_session(self, username):
+        if self.client_exists(username) and self.is_online_client(username):
+            return self.clients[username]["active_session"]
+        return None
+
+    def clear_active_session(self, username):
+        if self.client_exists(username):
+            self.clients[username]["active_session"] = None
