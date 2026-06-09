@@ -35,6 +35,16 @@ def build_login_packet(username):
         },
     )
 
+def build_leave_chat_packet(username,session_id):
+    return Packet(
+        packet_type="LEAVE_CHAT",
+        sender=username,
+        recipient=None,
+        payload={
+            "session_id": session_id
+        },
+    )
+
 def build_message_header(state,session_id, pq_ct):
     return {
         "session_id": session_id,
@@ -43,5 +53,5 @@ def build_message_header(state,session_id, pq_ct):
         "ratchet_counter": state.ratchet_counter,
         "pq_epoch": state.pq_epoch,
         "pq_ct": pq_ct,
-        "msg_num": state.n_send
+        "msg_num": state.n_send+1
     }

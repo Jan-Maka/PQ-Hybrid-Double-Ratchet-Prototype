@@ -14,7 +14,9 @@ BUFFSIZE = 4096
 ADDR = (HOST, PORT)
 
 server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server_socket.settimeout(0.5)
 ratchet_store = RatchetStore()
+receive_running = False
 
 def send_packet(packet):
     server_socket.sendto(packet.to_bytes(), ADDR)
@@ -65,20 +67,25 @@ def handle_enter_chat(username):
         session_id = result["session_id"]
         chat_with = result["chat_with"]
         root_key = result["root_key"]
-        ratchet_store.initialise_session(session_id = session_id, root_key = root_key, username = username, peer=chat_with)
+        if not ratchet_store.has_session(session_id):
+            ratchet_store.initialise_session(session_id = session_id, root_key = root_key, username = username, peer=chat_with)
         enter_chat_mode(username, chat_with, session_id)
     else:
         logged_in_menu(username)
 
 def enter_chat_mode(username, recipient, session_id):
-    receive_thread = threading.Thread(target=receive_message_loop, daemon=True)
-    receive_thread.start()
-
     print(f"\n========== IN CHAT WITH {recipient} ==========")
     print("TYPE /exit TO EXIT")
+    global receive_running
+    receive_running = True
+    receive_thread = threading.Thread(target=receive_message_loop, daemon=True)
+    receive_thread.start()
     while True:
         msg = input("> ")
         if msg == "/exit":
+            leave_packet = send.build_leave_chat_packet(username,session_id)
+            send_packet(leave_packet)
+            receive_running = False
             logged_in_menu(username)
 
         header, cipher_text = ratchet_engine.send_ratchet_step(ratchet_store, session_id, msg)
@@ -122,12 +129,14 @@ def main_menu():
                 print("UNKNOWN COMMAND:", choice)
 
 def receive_message_loop():
-    while True:
-        data,_ = server_socket.recvfrom(BUFFSIZE)
+    while receive_running:
+        try:
+            data,_ = server_socket.recvfrom(BUFFSIZE)
+        except socket.timeout:
+            continue
         packet = Packet.from_bytes(data)
         result = handler.handle_packet(packet)
-        if result is None:
-            continue
+
         plaintext = ratchet_engine.receive_ratchet_step(ratchet_store, result["header"], result["message"]["ciphertext"], result["message"]["nonce"])
 
         print(f"\n[{result['sender']}] {plaintext}")
