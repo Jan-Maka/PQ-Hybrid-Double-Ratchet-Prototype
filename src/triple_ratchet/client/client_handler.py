@@ -13,6 +13,7 @@ def handle_packet(packet):
                 "session_id": packet.session_id,
                 "chat_with": packet.payload["chat_with"],
                 "root_key": packet.payload["root_key"],
+                "peer_prekeys": packet.payload["peer_prekeys"],
             }
         case "MESSAGE":
             sender = packet.sender

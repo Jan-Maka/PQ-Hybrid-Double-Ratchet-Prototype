@@ -1,6 +1,4 @@
-import time
-
-import src.triple_ratchet.protocol.server_packets as send
+import src.triple_ratchet.server.server_packets as send
 
 def send_packet(server_sock, packet, client_addr):
     server_sock.sendto(packet.to_bytes(), client_addr)
@@ -11,13 +9,17 @@ def send_error(server_sock,address, error):
 
 def handle_register(packet,address, server_sock, client_store):
     username = packet.payload["username"]
-    success = client_store.add_client(username)
+    dh_prekey = packet.payload["dh_prekey"]
+    pq_prekey = packet.payload["pq_prekey"]
+    success = client_store.add_client(username, dh_prekey, pq_prekey)
 
     if not success:
         send_error(server_sock,address, f"USER {username} ALREADY REGISTERED\n")
         return
 
     print(f"[USER REGISTERED] {username}\n")
+    # print(f"[DH_PREKEY] {dh_prekey}")
+    # print(f"[PQ_PREKEY] {pq_prekey}\n")
 
     response = send.build_success_register_packet(username)
     send_packet(server_sock,response, address)
@@ -36,6 +38,7 @@ def handle_login(server_sock, client_addr, packet, client_store):
 def handle_enter_chat(server_sock,packet, client_addr, client_store, session_store):
     sender = packet.sender
     recipient = packet.recipient
+
     if not client_store.client_exists(sender):
         send_error(server_sock, client_addr, f"USER {sender} DOESN'T EXIST\n")
         return
@@ -48,13 +51,21 @@ def handle_enter_chat(server_sock,packet, client_addr, client_store, session_sto
     session_id, new_session = session_store.get_or_create_session(sender, recipient)
     root_key = session_store.get_session_key(session_id)
     client_store.set_active_session(sender, session_id)
+    peer_keys = client_store.get_client_prekeys(recipient)
 
     if new_session:
         print(f"[NEW SESSION] {session_id}: {sender} <-> {recipient}\n")
     else:
         print(f"[EXISTING SESSION] {session_id}: {sender} <-> {recipient}\n")
 
-    response = send.build_session_ready_packet(sender, recipient, session_id, root_key,new_session)
+    response = send.build_session_ready_packet(
+        sender,
+        recipient,
+        session_id,
+        root_key,
+        new_session,
+        peer_keys
+    )
     send_packet(server_sock,response, client_addr)
 
     pending = session_store.get_pending_messages(session_id, sender)

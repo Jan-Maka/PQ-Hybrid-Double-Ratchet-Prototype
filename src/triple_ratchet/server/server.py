@@ -2,8 +2,8 @@ import socket
 import threading
 
 from src.triple_ratchet.protocol.packet import Packet
-from src.triple_ratchet.storage.client_store import ClientStore
-from src.triple_ratchet.storage.session_store import SessionStore
+from src.triple_ratchet.server.client_store import ClientStore
+from src.triple_ratchet.server.session_store import SessionStore
 from . import server_handler as handler
 
 HOST = '127.0.0.1'

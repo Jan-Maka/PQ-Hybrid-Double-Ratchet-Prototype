@@ -3,10 +3,12 @@ import sys
 import threading
 
 from src.triple_ratchet.protocol.packet import Packet
-import src.triple_ratchet.protocol.client_packets as send
+import src.triple_ratchet.client.client_packets as send
 from . import client_handler as handler
-from src.triple_ratchet.storage.ratchet_store import RatchetStore
+from src.triple_ratchet.client.ratchet_store import RatchetStore
 from ..ratchet import ratchet_engine
+from src.triple_ratchet.crypto.dh import generate_dh_keypair
+from src.triple_ratchet.crypto.pq_kem import generate_pq_keypair
 
 HOST = '127.0.0.1'
 PORT = 65432
@@ -17,6 +19,7 @@ server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 server_socket.settimeout(0.5)
 ratchet_store = RatchetStore()
 receive_running = False
+prekey_store = {}
 
 def send_packet(packet):
     server_socket.sendto(packet.to_bytes(), ADDR)
@@ -26,10 +29,20 @@ def wait_for_response():
     return Packet.from_bytes(data)
 
 def handle_register():
+    global prekey_store
     print("\n========== ENTER USERNAME TO REGISTER =========")
     username = input("> ")
 
-    reg_packet = send.build_register_packet(username)
+    dh_sk, dh_pk = generate_dh_keypair()
+    pq_pk, pq_sk = generate_pq_keypair()
+    prekey_store = {
+        "dh_sk": dh_sk,
+        "dh_pk": dh_pk,
+        "pq_sk": pq_sk,
+        "pq_pk": pq_pk,
+    }
+
+    reg_packet = send.build_register_packet(username, dh_pk, pq_pk)
     send_packet(reg_packet)
 
     response = wait_for_response()
@@ -63,15 +76,19 @@ def handle_enter_chat(username):
     response = wait_for_response()
     result = handler.handle_packet(response)
 
-    if isinstance(result, dict):
-        session_id = result["session_id"]
-        chat_with = result["chat_with"]
-        root_key = result["root_key"]
-        if not ratchet_store.has_session(session_id):
-            ratchet_store.initialise_session(session_id = session_id, root_key = root_key, username = username, peer=chat_with)
-        enter_chat_mode(username, chat_with, session_id)
-    else:
+    if not isinstance(result, dict):
         logged_in_menu(username)
+        return
+
+    session_id = result["session_id"]
+    chat_with = result["chat_with"]
+    root_key = result["root_key"]
+
+    if not ratchet_store.has_session(session_id):
+        peer_prekeys = result["peer_prekeys"]
+        ratchet_store.initialise_session(session_id = session_id, root_key = root_key, local_prekeys=prekey_store, peer_prekeys=peer_prekeys)
+
+    enter_chat_mode(username, chat_with, session_id)
 
 def enter_chat_mode(username, recipient, session_id):
     print(f"\n========== IN CHAT WITH {recipient} ==========")

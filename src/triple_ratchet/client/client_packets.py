@@ -19,11 +19,13 @@ def build_enter_chat_packet(sender, recipient):
         recipient=recipient,
     )
 
-def build_register_packet(username):
+def build_register_packet(username, dh_pk, pq_pk):
     return Packet(
         packet_type="REGISTER",
         payload={
-            "username": username
+            "username": username,
+            "dh_prekey": dh_pk,
+            "pq_prekey": pq_pk
         },
     )
 

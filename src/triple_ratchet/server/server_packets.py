@@ -27,7 +27,7 @@ def build_success_login_packet(username):
         }
     )
 
-def build_session_ready_packet(sender, recipient, session_id, root_key,new_session):
+def build_session_ready_packet(sender, recipient, session_id, root_key,new_session, peer_prekeys):
     return Packet(
         packet_type="SESSION_READY",
         sender="server",
@@ -36,6 +36,7 @@ def build_session_ready_packet(sender, recipient, session_id, root_key,new_sessi
             "chat_with": recipient,
             "new_session": new_session,
             "root_key": root_key,
+            "peer_prekeys": peer_prekeys,
         },
         session_id = session_id,
     )

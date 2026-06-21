@@ -1,7 +1,7 @@
 import uuid
 import os
 
-from src.triple_ratchet.storage.session_record import SessionRecord
+from src.triple_ratchet.server.session_record import SessionRecord
 
 
 class SessionStore:

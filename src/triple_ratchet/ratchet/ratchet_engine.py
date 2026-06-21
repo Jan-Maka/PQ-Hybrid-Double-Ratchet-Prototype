@@ -1,5 +1,5 @@
 from src.triple_ratchet.crypto.aead import encrypt, decrypt
-from src.triple_ratchet.protocol.client_packets import build_message_header
+from src.triple_ratchet.client.client_packets import build_message_header
 from src.triple_ratchet.ratchet.asymmetric_ratchet import send_asym_ratchet_step, receive_asym_ratchet_step
 from src.triple_ratchet.ratchet.symmetric_ratchet import next_sending_key, next_receiving_key, skipped_message_keys
 from src.triple_ratchet.utils.logging import log_send_message, log_recv_message
