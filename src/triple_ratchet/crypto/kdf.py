@@ -5,12 +5,6 @@ def hkdf_expand(key, info):
     key = bytes.fromhex(key)
     return hmac.new(key, info, hashlib.sha256).digest().hex()
 
-def derive_directional_chains(root_key, user1, user2):
-    user_a, user_b = sorted([user1, user2])
-    chain_a_to_b = hkdf_expand(root_key, f"{user_a}->{user_b}".encode())
-    chain_b_to_a = hkdf_expand(root_key, f"{user_b}->{user_a}".encode())
-    return user_a, user_b, chain_a_to_b, chain_b_to_a
-
 def derive_message_key(chain_key):
     return hkdf_expand(chain_key, b"message-key")
 
