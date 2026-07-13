@@ -1,4 +1,6 @@
 import src.triple_ratchet.server.server_packets as send
+from src.triple_ratchet.server import session_store
+
 
 def send_packet(server_sock, packet, client_addr):
     server_sock.sendto(packet.to_bytes(), client_addr)
@@ -68,6 +70,12 @@ def handle_enter_chat(server_sock,packet, client_addr, client_store, session_sto
     )
     send_packet(server_sock,response, client_addr)
 
+    pending_ack = session_store.get_pending_ack(session_id, sender)
+    if pending_ack is not None:
+        send_packet(server_sock, pending_ack, client_addr)
+
+    session_store.clear_pending_ack(session_id, sender)
+
     pending = session_store.get_pending_messages(session_id, sender)
     for pending_packet in pending:
         send_packet(server_sock,pending_packet, client_addr)
@@ -81,6 +89,27 @@ def handle_leave_chat(packet, client_store):
     client_store.clear_active_session(username)
 
     print(f"[LEAVE_CHAT] {username} left session {session_id}")
+
+def handle_ratchet_ack(server_sock, client_addr ,packet, client_store, session_store):
+    session_id = packet.payload["session_id"]
+    session = session_store.get_session(session_id)
+
+    if session is None:
+        send_error(server_sock, client_addr, f"SESSION {session_id} DOESN'T EXIST\n")
+        return
+
+    if packet.recipient not in session.users:
+        send_error(server_sock, client_addr, f"USER {packet.recipient} IS NOT PART OF THIS SESSION\n")
+
+    recipient_addr = client_store.get_address(packet.recipient)
+
+    recipient_is_active = recipient_addr is not None and client_store.get_active_session(packet.recipient) == session_id
+
+    if recipient_is_active:
+        send_packet(server_sock, packet, recipient_addr)
+        return
+
+    session_store.add_pending_ack(session_id, packet.recipient, packet)
 
 def handle_message(server_sock, packet, client_addr, client_store, session_store):
     sender = packet.sender

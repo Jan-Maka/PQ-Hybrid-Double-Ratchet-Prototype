@@ -57,3 +57,29 @@ def build_message_header(state,session_id, pq_ct):
         "pq_ct": pq_ct,
         "msg_num": state.n_send+1
     }
+
+def build_ratchet_ack_payload(header):
+    return {
+        "session_id": header["session_id"],
+        "ratchet_counter": header["ratchet_counter"],
+        "ratchet_pub": header["ratchet_pub"],
+        "pq_pub": header["pq_pub"],
+        "msg_num": header["msg_num"]
+    }
+
+def build_ratchet_ack_packet(sender, recipient, header):
+    return Packet(
+        packet_type="RATCHET_ACK",
+        sender=sender,
+        recipient=recipient,
+        payload=build_ratchet_ack_payload(header)
+    )
+
+def ratchet_update_id(data):
+    return (
+        data["session_id"],
+        data["ratchet_counter"],
+        data["ratchet_pub"],
+        data["pq_pub"],
+        data["msg_num"]
+    )

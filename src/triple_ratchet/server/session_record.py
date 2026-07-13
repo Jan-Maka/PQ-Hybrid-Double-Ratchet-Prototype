@@ -6,3 +6,4 @@ class SessionRecord:
     users: tuple[str,str]
     root_key: str
     pending_messages: dict = field(default_factory=dict)
+    pending_acks: dict = field(default_factory=dict)

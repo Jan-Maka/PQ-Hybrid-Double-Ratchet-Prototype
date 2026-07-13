@@ -7,7 +7,7 @@ def timestamp():
     return datetime.now().strftime("%H:%M:%S")
 
 def log_asym_send(counter,pq_epoch,local_dh_pk,remote_dh_pk,local_pq_pk,remote_pq_pk, dh_secret, pq_secret, rk_before, rk_after, ck_send_before ,ck_send, pq_ct):
-    print("-"*150)
+    print()
     print(f"[{timestamp()}] [SEND_ASYM_RATCHET]")
     print(f"|pq_epoch|={pq_epoch}|")
     print(f"|ratchet_counter|={counter}")
@@ -22,7 +22,7 @@ def log_asym_send(counter,pq_epoch,local_dh_pk,remote_dh_pk,local_pq_pk,remote_p
     print(f"|ck_send_before|={ck_send_before}|")
     print(f"|ck_send|={ck_send}|")
     print(f"|pq_ct|={pq_ct}|")
-    print("-"*150)
+    print()
 
 def log_asym_recv(counter, pq_epoch,local_dh_pk,remote_dh_pk,local_pq_pk,remote_pq_pk,dh_secret, pq_secret, rk_before, rk_after, ck_recv_before,ck_recv, pq_ct):
     print("-"*150)

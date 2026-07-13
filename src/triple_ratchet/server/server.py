@@ -8,7 +8,7 @@ from . import server_handler as handler
 
 HOST = '127.0.0.1'
 PORT = 65432
-BUFFSIZE = 4096
+BUFFSIZE = 65535
 ADDR = (HOST, PORT)
 
 server_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -28,6 +28,8 @@ def handle_packet(data, client_addr):
             handler.handle_enter_chat(server_sock,packet,client_addr,client_store, session_store)
         case "MESSAGE":
             handler.handle_message(server_sock,packet, client_addr,client_store, session_store)
+        case "RATCHET_ACK":
+            handler.handle_ratchet_ack(server_sock, client_addr,packet, client_store, session_store)
         case "LEAVE_CHAT":
             handler.handle_leave_chat(packet,client_store)
         case _:

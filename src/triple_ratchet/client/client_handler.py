@@ -15,11 +15,17 @@ def handle_packet(packet):
                 "root_key": packet.payload["root_key"],
                 "peer_prekeys": packet.payload["peer_prekeys"],
             }
+        case "RATCHET_ACK":
+            return {
+                "kind": "ratchet_ack",
+                "payload": packet.payload,
+            }
         case "MESSAGE":
             sender = packet.sender
             message = packet.payload["message"]
             header = packet.payload["header"]
             return {
+                "kind": "message",
                 "sender": sender,
                 "message": message,
                 "header": header,

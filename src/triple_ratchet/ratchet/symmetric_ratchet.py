@@ -1,6 +1,6 @@
 from src.triple_ratchet.crypto.kdf import derive_message_key, advance_chain_key
 
-MAX_SKIP = 50
+MAX_SKIP = 250
 
 def next_sending_key(state):
     message_key = derive_message_key(state.CK_send)

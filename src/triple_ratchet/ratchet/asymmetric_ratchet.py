@@ -9,10 +9,7 @@ def should_pq_update(state):
 
 def receive_asym_ratchet_step(state, remote_dh_pk,remote_pq_pk, remote_counter, pq_ct=None):
 
-    if remote_counter == state.ratchet_counter:
-        return
-
-    if remote_counter < state.ratchet_counter:
+    if remote_counter <= state.ratchet_counter:
         return
 
     dh_secret = dh_shared_secret(state.sk_r, remote_dh_pk)
@@ -26,16 +23,17 @@ def receive_asym_ratchet_step(state, remote_dh_pk,remote_pq_pk, remote_counter, 
 
     state.RK, state.CK_recv = root_ratchet_step(state.RK, dh_secret, pq_secret)
 
-    log_asym_recv(remote_counter, state.pq_epoch,state.pk_r,remote_dh_pk,state.pq_pk,remote_pq_pk,dh_secret, pq_secret, rk_before, state.RK,ck_recv_before, state.CK_recv, pq_ct)
+    # log_asym_recv(remote_counter, state.pq_epoch,state.pk_r,remote_dh_pk,state.pq_pk,remote_pq_pk,dh_secret, pq_secret, rk_before, state.RK,ck_recv_before, state.CK_recv, pq_ct)
 
     state.remote_pk_r = remote_dh_pk
     state.remote_pq_pk = remote_pq_pk
     state.need_send_ratchet = True
     state.ratchet_counter = remote_counter
+    state.n_recv = 0
 
 def send_asym_ratchet_step(state):
     if not state.need_send_ratchet:
-        return None
+        return None, False
 
     state.sk_r, state.pk_r = generate_dh_keypair()
     dh_secret = dh_shared_secret(state.sk_r, state.remote_pk_r)
@@ -50,8 +48,9 @@ def send_asym_ratchet_step(state):
 
     state.RK, state.CK_send = root_ratchet_step(state.RK, dh_secret, pq_secret)
 
-    log_asym_send(state.ratchet_counter,state.pq_epoch,state.pk_r, state.remote_pk_r,state.pq_pk,state.remote_pq_pk,dh_secret,pq_secret, rk_before, state.RK, ck_send_before,state.CK_send, pq_ct)
+    # log_asym_send(state.ratchet_counter,state.pq_epoch,state.pk_r, state.remote_pk_r,state.pq_pk,state.remote_pq_pk,dh_secret,pq_secret, rk_before, state.RK, ck_send_before,state.CK_send, pq_ct)
 
     state.need_send_ratchet = False
     state.ratchet_counter += 1
-    return pq_ct
+    state.n_send = 0
+    return pq_ct, True

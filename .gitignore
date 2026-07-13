@@ -1,0 +1,2 @@
+/src/triple_ratchet/tests/*
+/src/triple_ratchet/**/__pycache__/*.pyc
