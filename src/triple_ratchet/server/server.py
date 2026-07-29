@@ -18,6 +18,12 @@ client_store = ClientStore()
 session_store = SessionStore()
 
 def handle_packet(data, client_addr):
+    '''
+    Processe an incoming packet received by the server.
+
+    The packet is deserialised and dispatched to the appropriate handler
+    based on the packet type.
+    '''
     packet = Packet.from_bytes(data)
     match packet.packet_type:
         case "REGISTER":
@@ -35,6 +41,13 @@ def handle_packet(data, client_addr):
         case _:
             print("Unknown packet type:", packet.type)
 
-while True:
-    data, client_addr = server_sock.recvfrom(BUFFSIZE)
-    threading.Thread(target=handle_packet, args=(data, client_addr), daemon=True).start()
+def main():
+    print("SERVER STARTED")
+    while True:
+        data, client_addr = server_sock.recvfrom(BUFFSIZE)
+        # Handle each received packet un a separate thread to allow the server
+        # to continue processing incoming request concurrently.
+        threading.Thread(target=handle_packet, args=(data, client_addr), daemon=True).start()
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,13 @@
 from src.triple_ratchet.protocol.packet import Packet
 
+'''
+Packet construction utilities used by the server.
+
+This module provides helper functions for constructing the protocol packets
+sent by the server. Each function creates and returns a specific packet type
+used during client registration, authentication, session establishment,
+message relaying, or error reporting.
+'''
 
 def build_error_packet(msg):
     return Packet(

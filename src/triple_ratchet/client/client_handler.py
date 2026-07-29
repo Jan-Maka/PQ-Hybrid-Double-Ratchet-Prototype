@@ -1,6 +1,13 @@
 def handle_packet(packet):
-    type = packet.packet_type
-    match type:
+    '''
+    Processes packets received from the server.
+
+    Interprets each packet according to its type and returns the corresponding
+    result for use by the client. Authentication responses, chat session
+    information, encrypted messages, and ratchet acknowledgements are handled
+    by their respective packet handlers.
+    '''
+    match packet.packet_type:
         case "REGISTER_SUCCESS":
             print(packet.payload["message"])
             return True
@@ -10,6 +17,7 @@ def handle_packet(packet):
         case "SESSION_READY":
             print("SESSION READY!")
             return {
+                "kind": "session_ready",
                 "session_id": packet.session_id,
                 "chat_with": packet.payload["chat_with"],
                 "root_key": packet.payload["root_key"],

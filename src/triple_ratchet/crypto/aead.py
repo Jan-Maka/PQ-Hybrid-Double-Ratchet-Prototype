@@ -3,6 +3,14 @@ import json
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 def encrypt(message_key_hex, plaintext, header):
+    '''
+    Encrypts plaintext message using AES-GCM.
+
+    The message key is supplied as a hexidecimal string and converted into
+    bytes before encryption. The message header is serialised and used as associated
+    data, meaning that it remains unencrypted but is authenticated alongside the
+    ciphertext. Any modification to the header will therefore cause decryption to fail.
+    '''
     key = bytes.fromhex(message_key_hex)
     nonce = os.urandom(12)
     aead = AESGCM(key)
@@ -24,6 +32,15 @@ def encrypt(message_key_hex, plaintext, header):
     }
 
 def decrypt(message_key_hex, nonce_hex, ciphertext_hex,header):
+    '''
+    Decrypts an AES-GCM encrypted message.
+
+    The message key, nonce, and ciphertext are provided as hexidecimal strings
+    and converted to bytes before decryption. The same header used during
+    encryption must also be supplied as associated data. If either the
+    ciphertext or header has been modified, authentication will fail and the
+    message will not decrypt.
+    '''
     key = bytes.fromhex(message_key_hex)
     nonce = bytes.fromhex(nonce_hex)
     ciphertext = bytes.fromhex(ciphertext_hex)

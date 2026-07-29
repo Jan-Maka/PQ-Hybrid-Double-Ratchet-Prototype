@@ -1,6 +1,12 @@
 from src.triple_ratchet.ratchet.ratchet_state import RatchetState
 
 class RatchetStore:
+    '''
+    Provides storage and management of active Ratchet sessions.
+
+    The ratchet store maintains the cryptographic state associated with each
+    secure communication session, allowing session states to be created,
+    retrieved, updated, and removed using their unique session identifiers.    '''
     def __init__(self):
         self.states = {}
 
@@ -15,9 +21,9 @@ class RatchetStore:
             sk_r=local_sk,
             pk_r=local_pk,
             remote_pk_r=remote_pk_r,
-            pq_pk=pq_pk,
-            pq_sk=pq_sk,
-            remote_pq_pk=remote_pq_pk,
+            pq_pk= None if pq_interval == 0 else pq_pk,
+            pq_sk=None if pq_interval == 0 else pq_sk,
+            remote_pq_pk= None if pq_interval == 0 else remote_pq_pk,
             n_send = 0,
             n_recv = 0,
             need_send_ratchet=True,

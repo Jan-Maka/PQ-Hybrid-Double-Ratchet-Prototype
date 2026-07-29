@@ -1,5 +1,13 @@
 from src.triple_ratchet.protocol.packet import Packet
 
+'''
+Helper functions for constructing protocol packets exchanged between the
+client and server.
+
+This module provides factory functions for creating packets used during
+client registration, authentication, session management, secure message
+transmission, and acknowledgement of asymmetric ratchet updates.
+'''
 
 def build_message_packet(sender, recipient, header, message):
     return Packet(
@@ -47,7 +55,7 @@ def build_leave_chat_packet(username,session_id):
         },
     )
 
-def build_message_header(state,session_id, pq_ct):
+def build_message_header(state,session_id, pq_ct, is_ratchet_update):
     return {
         "session_id": session_id,
         "ratchet_pub": state.pk_r,
@@ -55,7 +63,8 @@ def build_message_header(state,session_id, pq_ct):
         "ratchet_counter": state.ratchet_counter,
         "pq_epoch": state.pq_epoch,
         "pq_ct": pq_ct,
-        "msg_num": state.n_send+1
+        "msg_num": state.n_send+1,
+        "is_ratchet_update": is_ratchet_update
     }
 
 def build_ratchet_ack_payload(header):
@@ -68,6 +77,13 @@ def build_ratchet_ack_payload(header):
     }
 
 def build_ratchet_ack_packet(sender, recipient, header):
+    '''
+    Constructs a ratchet acknowledgement packet.
+
+    The acknowledgement identifies a successfully processed asymmetric
+    ratchet update, allowing the sender to stop retransmitting the
+    corresponding transition packet.
+    '''
     return Packet(
         packet_type="RATCHET_ACK",
         sender=sender,
