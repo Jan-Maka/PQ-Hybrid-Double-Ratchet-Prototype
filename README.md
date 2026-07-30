@@ -2,31 +2,23 @@
 This project implements a prototype of a hybrid post-quantum secure messaging protocol based on the Double Ratchet architecture. The protocol combines the Signal Double Ratchet with periodic post-quantum key updates using ML-KEM to provide resilience against both classical and quantum adversaries. The prototype includes a client-server messaging application and a benchmarking framework used to evaluate computational performance, network resilience, latency, packet size, and message delivery under unreliable network conditions.
 ## Requirements
 
----
-
 ### Software
 
 - Python 3.10
 
-### Python Libraries
-
-Install the required Python packages:
+### Install Python dependencies
 
 ```bash
-pip install cryptography psutil prompt_toolkit
+pip install cryptography psutil prompt_toolkit matplotlib pandas
 ```
 
-The prototype also depends on **liboqs-python**. Please follow the official installation guide for your operating system before running the prototype:
+`matplotlib` and `pandas` are required only for the benchmark analysis and figure generation scripts contained in the `analysis/` directory.
 
-- https://github.com/open-quantum-safe/liboqs-python
+### Install liboqs-python
 
-The prototype depends on the following Python packages:
+Follow the installation instructions for liboqs-python:
 
-- `cryptography` (v48.0.0)
-- `liboqs-python` (v0.15.0)
-- `oqs` (v0.10.2)
-- `psutil` (v7.2.2)
-- `prompt_toolkit`
+https://github.com/open-quantum-safe/liboqs-python
 
 ### Official Resources
 
@@ -35,6 +27,8 @@ The prototype depends on the following Python packages:
 - **Open Quantum Safe (liboqs)** – https://openquantumsafe.org/
 - **psutil** – https://psutil.readthedocs.io/
 - **prompt_toolkit** – https://python-prompt-toolkit.readthedocs.io/
+- **matplotlib** – https://matplotlib.org/
+- **pandas** – https://pandas.pydata.org/
 
 ### Running the Prototype
 
@@ -65,8 +59,6 @@ Each client automatically connects to the server running on `localhost` and prom
 
 ## Running the Benchmark Suite
 
----
-
 The prototype includes a benchmarking framework for evaluating the performance and reliability of the Hybrid Ratchet protocol implementation.
 
 Open a terminal, navigate to the project's root directory, and launch the benchmark suite:
@@ -91,14 +83,12 @@ The available benchmarks are:
 Benchmark results are automatically exported as CSV files and stored in:
 
 ```text
-src/triple_ratchet/benchmarks/test-results/
+src/triple_ratchet/benchmarks/analysis/csv-results
 ```
 
-These files contain the recorded benchmark measurements and can be used for further analysis or to regenerate the figures presented in the accompanying dissertation.
-
+The `analysis/` directory also contains the scripts used to generate the graphs presented in the accompanying dissertation. Together, the raw CSV files and analysis scripts enable the reported experimental results and figures to be reproduced.
 ## Protocol Logging
 
----
 The prototype provides configurable protocol tracing to support debugging, demonstration, and protocol verification.
 
 Logging can be enabled independently for different protocol components using the following configuration flags:
