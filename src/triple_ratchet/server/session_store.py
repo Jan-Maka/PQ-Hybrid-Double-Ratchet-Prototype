@@ -61,22 +61,37 @@ class SessionStore:
         '''Returns the root key associated with the specified session_id.'''
         return self.sessions[session_id].root_key
 
-    def add_pending_message(self, session_id, recipient, packet):
+    def add_pending_message(self, session_id, recipient, message_id ,packet):
         '''Queues a message for later delivery to the specified recipient.'''
         session = self.get_session(session_id)
-        if recipient not in session.pending_messages:
-            session.pending_messages[recipient] = []
-        session.pending_messages[recipient].append(packet)
+
+        recipient_messages = session.pending_messages.setdefault(
+            recipient,
+            {},
+        )
+
+        if message_id in recipient_messages:
+            return False
+
+        recipient_messages[message_id] = packet
+        return True
+
 
     def get_pending_messages(self, session_id, recipient):
         '''Returns any queued messages for the specified recipient.'''
         session = self.get_session(session_id)
-        return session.pending_messages.get(recipient, [])
+
+        recipient_messages = session.pending_messages.get(
+            recipient,
+            {},
+        )
+
+        return list(recipient_messages.values())
 
     def clear_pending_messages(self, session_id, recipient):
         '''Removes all queued messages for the specified recipient.'''
         session = self.get_session(session_id)
-        session.pending_messages[recipient] = []
+        session.pending_messages.pop(recipient, None)
 
     def add_pending_ack(self, session_id, recipient, packet):
         '''Stores a pending ratchet acknowledgement for the specified recipient.'''

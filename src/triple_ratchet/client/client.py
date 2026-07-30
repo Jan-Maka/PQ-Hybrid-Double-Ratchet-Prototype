@@ -2,6 +2,10 @@ import queue
 import socket
 import sys
 import threading
+import time
+
+from prompt_toolkit import PromptSession
+from prompt_toolkit.patch_stdout import patch_stdout
 
 from src.triple_ratchet.protocol.packet import Packet
 import src.triple_ratchet.client.client_packets as send
@@ -23,6 +27,9 @@ server_socket.settimeout(0.5)
 
 ratchet_store = RatchetStore()
 reliable_transport = ReliableTransport(server_socket, ADDR)
+
+prompt_session = PromptSession()
+chat_display_ready = threading.Event()
 
 receive_running = False
 receive_thread = None
@@ -126,6 +133,9 @@ def handle_enter_chat(username):
     '''
     print("\n========== ENTER USERNAME TO CHAT WITH =========")
     recipient = input("> ")
+
+    chat_display_ready.clear()
+
     packet = send.build_enter_chat_packet(username, recipient)
     send_packet(packet)
 
@@ -163,35 +173,41 @@ def enter_chat_mode(username, recipient, session_id):
     print(f"\n========== IN CHAT WITH {recipient} ==========")
     print("TYPE /exit TO EXIT")
 
-    while True:
-        msg = input(f"[{username}]> ")
-        if msg == "/exit":
-            leave_packet = send.build_leave_chat_packet(username,session_id)
-            send_packet(leave_packet)
-            logged_in_menu(username)
-            return
+    chat_display_ready.set()
 
-        header, cipher_text = ratchet_engine.send_ratchet_step(
-            ratchet_store,
-            session_id,
-            msg,
-        )
+    with patch_stdout(raw=True):
+        while True:
+            msg = prompt_session.prompt(f"[{username}]> ")
+            if msg == "/exit":
+                leave_packet = send.build_leave_chat_packet(username,session_id)
+                send_packet(leave_packet)
+                break
 
-        packet = send.build_message_packet(
-            sender=username,
-            recipient=recipient,
-            header=header,
-            message=cipher_text,
-        )
+            header, cipher_text = ratchet_engine.send_ratchet_step(
+                ratchet_store,
+                session_id,
+                msg,
+            )
 
-        try:
-            sent = reliable_transport.send_message_packet(packet, header)
+            packet = send.build_message_packet(
+                sender=username,
+                recipient=recipient,
+                header=header,
+                message=cipher_text,
+            )
 
-            if not sent:
-                print("\nThe ratchet update could not be registered for transmission.")
+            try:
+                sent = reliable_transport.send_message_packet(packet, header)
 
-        except RuntimeError as exc:
-            print(f"\n{exc}")
+                if not sent:
+                    print("\nThe ratchet update could not be registered for transmission.")
+
+            except RuntimeError as exc:
+                print(f"\n{exc}")
+
+    chat_display_ready.clear()
+    logged_in_menu(username)
+
 
 def logged_in_menu(username):
     '''
@@ -281,9 +297,7 @@ def handle_message_packet(local_username, result):
         reliable_transport.mark_update_processed(header)
         reliable_transport.send_ratchet_ack(sender=local_username, recipient=sender, header=header)
 
-    print("\r\033[K", end="")
-    print(f"\n[{sender}] {plaintext}")
-    print(f"[{local_username}]> ", end="", flush=True)
+    print(f"[{sender}] {plaintext}")
 
 def receive_message_loop(local_username):
     '''
@@ -311,6 +325,7 @@ def receive_message_loop(local_username):
                 case "ratchet_ack":
                     reliable_transport.handle_ack(result["payload"])
                 case "message":
+                    chat_display_ready.wait()
                     handle_message_packet(local_username, result)
                 case "session_ready":
                     response_queue.put(result)
@@ -318,7 +333,6 @@ def receive_message_loop(local_username):
                     print("UNKNOWN HANDLER RESULT:", result["kind"])
         except Exception as e:
             print("\nRECEIVE ERROR:", type(e).__name__, str(e),)
-            print(f"[{local_username}]> ", end="", flush=True)
 
 if __name__ == "__main__":
     main_menu()

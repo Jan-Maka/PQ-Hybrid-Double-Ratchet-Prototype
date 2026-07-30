@@ -1,4 +1,5 @@
 import src.triple_ratchet.server.server_packets as send
+from src.triple_ratchet.utils.protocol_trace import truncate
 
 
 def send_packet(server_sock, packet, client_addr):
@@ -29,8 +30,8 @@ def handle_register(packet,address, server_sock, client_store):
         return
 
     print(f"[USER REGISTERED] {username}")
-    print(f"[{username} DH_PREKEY] {dh_prekey}")
-    print(f"[{username} PQ_PREKEY] {pq_prekey}\n")
+    print(f"[{username} DH_PREKEY] {truncate(dh_prekey)}")
+    print(f"[{username} PQ_PREKEY] {truncate(pq_prekey)}\n")
 
     response = send.build_success_register_packet(username)
     send_packet(server_sock,response, address)
@@ -142,15 +143,20 @@ def handle_ratchet_ack(server_sock, client_addr ,packet, client_store, session_s
 
     if packet.recipient not in session.users:
         send_error(server_sock, client_addr, f"USER {packet.recipient} IS NOT PART OF THIS SESSION\n")
+        return
 
-    recipient_addr = client_store.get_address(packet.recipient)
+    recipient_online = client_store.is_online_client(packet.recipient)
+    recipient_in_session = client_store.get_active_session(packet.recipient)
 
-    if recipient_addr is not None:
+    if recipient_online and recipient_in_session:
+        recipient_addr = client_store.get_address(packet.recipient)
         send_packet(server_sock, packet, recipient_addr)
         print(f"[RATCHET_ACK] {packet.sender} <-> {packet.recipient}: {session_id}\n")
         return
 
-    # Store the acknowledgement for delivery when the recipient reconnects.    session_store.add_pending_ack(session_id, packet.recipient, packet)
+    # Store the acknowledgement for delivery when the recipient reconnects.
+
+    session_store.add_pending_ack(session_id, packet.recipient, packet)
     print(f"[ACK_STORED] {packet.sender} <-> {packet.recipient}: {session_id}: ACK PACKET\n")
 
 def handle_message(server_sock, packet, client_addr, client_store, session_store):
@@ -183,9 +189,10 @@ def handle_message(server_sock, packet, client_addr, client_store, session_store
 
     # Queue the message as the client is either offline or in a different session.
     if not client_store.is_online_client(recipient) or client_store.get_active_session(recipient) != session_id:
+        message_id = (sender, header["ratchet_counter"], header["msg_num"])
         relay_packet = send.build_relay_message_packet(sender, recipient, message, header)
-        session_store.add_pending_message(session_id, recipient, relay_packet)
-        print(f"[MESSAGE STORED] {sender} <-> {recipient}: {session_id}: {message}\n")
+        stored = session_store.add_pending_message(session_id, recipient, message_id, relay_packet)
+        if stored: print(f"[MESSAGE STORED] {sender} <-> {recipient}: {session_id}: {message}\n")
         return
 
     recipient_address = client_store.get_address(recipient)

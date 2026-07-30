@@ -5,48 +5,77 @@ This project implements a prototype of a hybrid post-quantum secure messaging pr
 ---
 
 ### Software
-- Python version 3.10
-### Python Libraries
-Install the required Python packages using:
-```bash
-pip install cryptography libqos-python psutil
-```
-The prototype depends on the following Python packages:
-- ``cryptogrpahy``(v48.0.0)
-- ``libqos-python``(v0.15.0)
-- ``oqs``(v0.10.2)
-- ``psutil``(v7.2.2)
 
-#### Official Resources:
+- Python 3.10
+
+### Python Libraries
+
+Install the required Python packages:
+
+```bash
+pip install cryptography psutil prompt_toolkit
+```
+
+The prototype also depends on **liboqs-python**. Please follow the official installation guide for your operating system before running the prototype:
+
+- https://github.com/open-quantum-safe/liboqs-python
+
+The prototype depends on the following Python packages:
+
+- `cryptography` (v48.0.0)
+- `liboqs-python` (v0.15.0)
+- `oqs` (v0.10.2)
+- `psutil` (v7.2.2)
+- `prompt_toolkit`
+
+### Official Resources
+
 - **Cryptography** – https://cryptography.io/
 - **liboqs-python** – https://github.com/open-quantum-safe/liboqs-python
-- **Open Quantum Safe** (liboqs) – https://openquantumsafe.org/
+- **Open Quantum Safe (liboqs)** – https://openquantumsafe.org/
 - **psutil** – https://psutil.readthedocs.io/
+- **prompt_toolkit** – https://python-prompt-toolkit.readthedocs.io/
 
-## Running the Prototype
+### Running the Prototype
 
----
-To start the messaging server, execute:
+Open a terminal and navigate to the project's root directory:
+
 ```bash
-python3 run_server.py
+cd /path/to/PQ-Triple-Ratchet-Prototype
 ```
 
-Once the server is running, launch one or more client instances in seperate terminals:
+Start the messaging server:
+
 ```bash
-python3 run_client.py
+python3 -m src.triple_ratchet.run_server
 ```
+
+Open one or more additional terminals, navigate to the same project root directory, and start a client in each terminal:
+
+```bash
+cd /path/to/PQ-Triple-Ratchet-Prototype
+python3 -m src.triple_ratchet.run_client
+```
+
+Running the scripts as Python modules ensures that the `src.triple_ratchet` package is resolved correctly and that all internal imports function as expected.
 
 Each client automatically connects to the server running on `localhost` and prompts the user to enter a username. After connecting, users can establish secure messaging sessions and exchange encrypted messages with other connected clients.
 
-## Running Benchmark Suite
+Each client automatically connects to the server running on `localhost` and prompts the user to enter a username. After connecting, users can establish secure messaging sessions and exchange encrypted messages with other connected clients.
+
+## Running the Benchmark Suite
 
 ---
+
 The prototype includes a benchmarking framework for evaluating the performance and reliability of the Hybrid Ratchet protocol implementation.
 
-To launch the benchmark suite, execute:
+Open a terminal, navigate to the project's root directory, and launch the benchmark suite:
+
 ```bash
-python3 run_benchmark.py
+cd /path/to/PQ-Triple-Ratchet-Prototype
+python3 -m src.triple_ratchet.run_benchmark
 ```
+
 A menu will be displayed allowing the desired benchmark to be selected.
 
 The available benchmarks are:
@@ -59,9 +88,11 @@ The available benchmarks are:
 - **Reliable Network Resilience** – Evaluates protocol performance under packet loss and network jitter using the reliable transport implementation.
 - **Out-of-Order Delivery** – Evaluates protocol behaviour when messages arrive out of order.
 
-The results of each benchmark are automatically exported as CSV files and stored in:
+Benchmark results are automatically exported as CSV files and stored in:
 
-[src/triple_ratchet/benchmarks/test-results/](src/triple_ratchet/benchmarks/test-results/)
+```text
+src/triple_ratchet/benchmarks/test-results/
+```
 
 These files contain the recorded benchmark measurements and can be used for further analysis or to regenerate the figures presented in the accompanying dissertation.
 
