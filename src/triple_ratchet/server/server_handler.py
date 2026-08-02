@@ -155,7 +155,6 @@ def handle_ratchet_ack(server_sock, client_addr ,packet, client_store, session_s
         return
 
     # Store the acknowledgement for delivery when the recipient reconnects.
-
     session_store.add_pending_ack(session_id, packet.recipient, packet)
     print(f"[ACK_STORED] {packet.sender} <-> {packet.recipient}: {session_id}: ACK PACKET\n")
 

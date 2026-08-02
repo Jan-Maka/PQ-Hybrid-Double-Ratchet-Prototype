@@ -43,7 +43,6 @@ def receive_asym_ratchet_step(state, remote_dh_pk,remote_pq_pk, remote_counter, 
     :param pq_ct: The encapsulated ML-KEM ciphertext used to recover the
     post-quantum shared secret. If omitted only classical Diffie-Hellman
     secret is incorporated into the root ratchet.
-    :return:
     '''
     if remote_counter <= state.ratchet_counter:
         return
@@ -105,6 +104,7 @@ def send_asym_ratchet_step(state):
     is prepared for subsequent messages.
 
     :param state: Current ratchet state.
+
     :return: A tuple containing optional M;L-KEM ciphertext generated and a
     boolean indicating whether a send ratchet was performed.
     '''

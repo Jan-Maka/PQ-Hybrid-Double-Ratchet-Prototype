@@ -9,6 +9,7 @@ def hkdf_expand(key, info):
     The input key is used as the HMAC key, whilst the supplied context
     information distinguishes different derived keys. This allows multiple
     independent keys to be generated from the same secret without key reuse.
+
     :param key: Hexadecimal encoded input key.
     :param info: Context-specific label or input used to derive a unique key.
     :return: The 256-bit key encoded as a hexadecimal string.

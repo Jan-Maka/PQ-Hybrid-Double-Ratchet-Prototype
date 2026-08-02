@@ -334,7 +334,7 @@ def run_out_of_order_iteration(interval, window_size):
     }
 
 def test_window_out_of_order_delivery():
-    '''easures out-of-order delivery across PQ intervals and reorder windows.'''
+    '''Measures out-of-order delivery across PQ intervals and reorder windows.'''
     rows = []
 
     metrics = [

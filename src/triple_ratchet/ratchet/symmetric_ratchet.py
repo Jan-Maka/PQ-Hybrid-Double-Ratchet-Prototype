@@ -10,6 +10,7 @@ def next_sending_key(state):
     sending chain is advanced and the sending message counter incremented.
 
     :param state: Current ratchet state.
+
     :return: The derived message key.
     '''
     message_key = derive_message_key(state.CK_send)
@@ -25,6 +26,7 @@ def next_receiving_key(state):
     receiving chain is advanced and the receiving message counter incremented.
 
     :param state: Current ratchet state.
+
     :return: The derived message key.
     '''
     message_key = derive_message_key(state.CK_recv)
@@ -44,6 +46,7 @@ def skipped_message_keys(state, ratchet_pub, until_msg_num):
     :param state: Current ratchet state.
     :param ratchet_pub: Senders current ratchet public key.
     :param until_msg_num: The message number of the received message.
+
     :return: ValueError: If the number of skipped messages exceeds MAX_SKIP.
     '''
 

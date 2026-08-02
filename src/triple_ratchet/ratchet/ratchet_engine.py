@@ -8,7 +8,7 @@ from src.triple_ratchet.utils.protocol_trace import log_send_message, log_recv_m
 
 def send_ratchet_step(ratchet_store, session_id, plaintext):
     '''
-    Peforms a complete sending ratchet step.
+    Performs a complete sending ratchet step.
 
     Retrieves the current ratchet state, performs an asymmetric ratchet
     update if required, derives the next message key, encrypts the

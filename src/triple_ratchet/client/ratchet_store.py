@@ -6,7 +6,8 @@ class RatchetStore:
 
     The ratchet store maintains the cryptographic state associated with each
     secure communication session, allowing session states to be created,
-    retrieved, updated, and removed using their unique session identifiers.    '''
+    retrieved, updated, and removed using their unique session identifiers.
+    '''
     def __init__(self):
         self.states = {}
 

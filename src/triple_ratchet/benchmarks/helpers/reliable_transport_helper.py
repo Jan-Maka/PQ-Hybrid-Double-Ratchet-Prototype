@@ -60,8 +60,6 @@ class ReliableTestEndpoint:
 
         The loop decrypts valid messages, acknowledges ratchet updates, ignores
         duplicate updates, and records delivery and processing metrics.
-
-        :return:
         '''
         while not self.stop_event.is_set():
             try:

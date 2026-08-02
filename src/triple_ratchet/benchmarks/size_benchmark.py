@@ -55,8 +55,10 @@ def record_packet_sizes(packet, measurements):
 def run_packet_size_exchange(interval, exchanges=500):
     '''
     Measures packet sizes across repeated bidirectional message exchanges.
+
     :param interval: Number of ratchet steps between post-quantum updates.
     :param exchanges: Number of bidirectional message exchanges to perform.
+
     :return: dict: Aggregated packet counts and size statistics.
     '''
     alice_store, bob_store = create_test_states(root_key="00"*32, pq_interval=interval)

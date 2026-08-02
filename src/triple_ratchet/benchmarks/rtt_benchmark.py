@@ -26,10 +26,12 @@ def run_single_rtt_exchange(network, alice_store, bob_store, message_num):
 
     The measurement begins before Alice constructs and sends a message and
     ends after Alice receives and decrypts Bob's reply.
+
     :param network: Test-network sockets and server address.
     :param alice_store: Alice's ratchet state store.
     :param bob_store: Bob's ratchet state store.
     :param message_num: Identifier used to construct unique test messages.
+
     :return: float: Round-trip time in milliseconds.
     '''
     plaintext = f"ping-{message_num}"
@@ -67,8 +69,10 @@ def run_rtt_iteration(interval, iteration):
 
     A fresh test network and pair of ratchet states are created for the
     specified post-quantum update interval.
+
     :param interval: Number of ratchet steps between post-quantum updates.
     :param iteration: Identifier of the benchmark iteration.
+
     :return: dict: Aggregate RTT statistics for the iteration.
     '''
     network = start_test_network()

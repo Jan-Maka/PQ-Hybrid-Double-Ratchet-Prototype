@@ -73,7 +73,7 @@ class ReliableTransport:
     def get_session_lock(self, session_id):
         '''
         Returns the lock associated with the specified session, creating one if
-        it does not already exist.
+        it doesn't already exist.
         '''
         with self.session_lock:
             lock = self.session_locks.get(session_id)
@@ -95,10 +95,10 @@ class ReliableTransport:
         self._increment_metric("message_packets_sent")
 
     def _wait_and_retransmit(self, update_id, pending):
-        """
+        '''
         Waits for an acknowledgement and retransmits the update following
         acknowledgement timeouts.
-        """
+        '''
         # The initial transmission has already occurred.
         while pending.attempts < MAX_SEND_ATTEMPTS:
             if pending.acknowledged.wait(ACK_TIMEOUT_SECONDS):
@@ -114,6 +114,9 @@ class ReliableTransport:
             self._increment_metric("ack_timeouts")
 
     def _send_pending_update(self, pending, is_retransmission):
+        '''
+        Transmits a pending ratchet update packet to the server.
+        '''
         pending.attempts += 1
         pending.last_sent_at = time.monotonic()
 
@@ -160,7 +163,7 @@ class ReliableTransport:
         return True
 
     def wait_for_update_ack(self, header, timeout=None):
-        """Waits for acknowledgement of a previously sent ratchet update."""
+        '''Waits for acknowledgement of a previously sent ratchet update.'''
         update_id = ratchet_update_id(header)
 
         with self.pending_lock:
@@ -219,6 +222,10 @@ class ReliableTransport:
             self.processed_updates.add(update_id)
 
     def has_pending_update(self, session_id):
+        '''
+        Checks whether a session has a pending ratchet update awaiting
+        acknowledgement.
+        '''
         with self.pending_lock:
             return any(
                 update_id[0] == session_id

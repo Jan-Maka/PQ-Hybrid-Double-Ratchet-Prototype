@@ -64,7 +64,6 @@ def run_resilience_iteration(interval, profile):
     introduces the configured packet loss and jitter. Packet delivery,
     decryption success, and complete exchange success are measured.
 
-
     :param interval: Number of ratchet steps between post-quantum updates.
     :param profile: Network profile containing packet-loss and jitter settings.
     :return: dict: Delivery, decryption, and exchange-success measurements.
@@ -227,7 +226,6 @@ def test_network_resilience_behaviour():
     '''
     Measures unreliable protocol behaviour across PQ intervals and network
     impairment profiles.
-    :return:
     '''
     rows = []
 

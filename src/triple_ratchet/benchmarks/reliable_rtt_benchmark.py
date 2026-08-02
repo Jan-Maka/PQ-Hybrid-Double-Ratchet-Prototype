@@ -19,7 +19,7 @@ RESULTS_FILE = RESULTS_DIR / "reliable_rtt_benchmark_results.csv"
 
 def run_single_rtt_exchange(alice, bob, msg_num):
     '''
-        Measures one reliable bidirectional message exchange.
+    Measures one reliable bidirectional message exchange.
 
     The measurement includes message encryption, reliable transmission,
     acknowledgement handling, decryption, and application-level delivery.

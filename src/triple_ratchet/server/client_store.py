@@ -16,9 +16,6 @@ class ClientStore:
         '''
         Registers a new client with its public prekeys.
 
-        :param username:
-        :param dh_prekey:
-        :param pq_prekey:
         :return: True if the client was successfully registered, otherwise False
         if a user already exists.
         '''

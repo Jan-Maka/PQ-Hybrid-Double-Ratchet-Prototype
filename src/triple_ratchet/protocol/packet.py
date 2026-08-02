@@ -2,7 +2,7 @@ import json
 
 class Packet:
     '''
-    Represents a protcol packet exchanged between clients and the server.
+    Represents a protocol packet exchanged between clients and the server.
 
     Each packet contains a packet type together with optional sender,
     recipient, payload, and session information. Packets are serialised

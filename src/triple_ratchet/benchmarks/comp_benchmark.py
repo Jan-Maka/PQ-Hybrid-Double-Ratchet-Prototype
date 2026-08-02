@@ -100,6 +100,7 @@ def benchmark_interval(interval, rounds=ROUNDS):
 
     The median result is selected to reduce the influence of unusually fast
     or slow benchmark rounds.
+
     :param interval:  Post-quantum ratchet interval to benchmark.
     :param rounds:  Number of independent benchmark rounds.
     :return: Median benchmark result ordered by average execution time.

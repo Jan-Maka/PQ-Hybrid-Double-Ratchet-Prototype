@@ -19,7 +19,7 @@ session_store = SessionStore()
 
 def handle_packet(data, client_addr):
     '''
-    Processe an incoming packet received by the server.
+    Processes an incoming packet received by the server.
 
     The packet is deserialised and dispatched to the appropriate handler
     based on the packet type.

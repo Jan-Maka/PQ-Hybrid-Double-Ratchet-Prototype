@@ -165,7 +165,7 @@ def enter_chat_mode(username, recipient, session_id):
     '''
     Starts the interactive secure chat interface.
 
-    A background receive thread is created to process incoming message and
+    A background receive thread is created to process incoming messages and
     acknowledgement packets asynchronously while the main thread encrypts and
     transmits outgoing messages using the current Ratchet state. The
     chat session remains active until the user exits.
