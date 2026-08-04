@@ -1,10 +1,16 @@
-# PQ-Hybrid-Ratchet-Prototype
+# PQ-Signal-Hybrid-Double-Ratchet-Prototype
 This project implements a prototype of a hybrid post-quantum secure messaging protocol based on the Double Ratchet architecture. The protocol combines the Signal Double Ratchet with periodic post-quantum key updates using ML-KEM to provide resilience against both classical and quantum adversaries. The prototype includes a client-server messaging application and a benchmarking framework used to evaluate computational performance, network resilience, latency, packet size, and message delivery under unreliable network conditions.
 ## Requirements
 
 ### Software
 
+
 - Python 3.10
+- CMake (required to build `liboqs`)
+- C/C++ compiler (required to build `liboqs`)
+- Git (required when cloning `liboqs` from its official repository)
+
+> **Note** `liboqs` is a native C library and must be compiled before use. Refer to the official `liboqs` installation guide for platform-specific build instructions.
 
 ### Install Python dependencies
 
@@ -35,20 +41,20 @@ https://github.com/open-quantum-safe/liboqs-python
 Open a terminal and navigate to the project's root directory:
 
 ```bash
-cd /path/to/PQ-Triple-Ratchet-Prototype
+cd /path/to/PQ-Hybrid-Double-Ratchet-Prototype
 ```
 
 Start the messaging server:
 
 ```bash
-python3 -m src.triple_ratchet.run_server
+python3 -m src.hybrid_ratchet.run_server
 ```
 
 Open one or more additional terminals, navigate to the same project root directory, and start a client in each terminal:
 
 ```bash
-cd /path/to/PQ-Triple-Ratchet-Prototype
-python3 -m src.triple_ratchet.run_client
+cd /path/to/PQ-Hybrid-Double-Ratchet-Prototype
+python3 -m src.hybrid_ratchet.run_client
 ```
 
 Running the scripts as Python modules ensures that the `src.triple_ratchet` package is resolved correctly and that all internal imports function as expected.
@@ -64,8 +70,8 @@ The prototype includes a benchmarking framework for evaluating the performance a
 Open a terminal, navigate to the project's root directory, and launch the benchmark suite:
 
 ```bash
-cd /path/to/PQ-Triple-Ratchet-Prototype
-python3 -m src.triple_ratchet.run_benchmark
+cd /path/to/PQ-Hybrid-Double-Ratchet-Prototype
+python3 -m src.hybrid_ratchet.run_benchmark
 ```
 
 A menu will be displayed allowing the desired benchmark to be selected.
@@ -83,7 +89,7 @@ The available benchmarks are:
 Benchmark results are automatically exported as CSV files and stored in:
 
 ```text
-src/triple_ratchet/benchmarks/analysis/csv-results
+src/hybrid_ratchet/benchmarks/analysis/csv-results
 ```
 
 The `analysis/` directory also contains the scripts used to generate the graphs presented in the accompanying dissertation. Together, the raw CSV files and analysis scripts enable the reported experimental results and figures to be reproduced.
